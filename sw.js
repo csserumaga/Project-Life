@@ -1,1 +1,12 @@
-const C='project-life-v3';self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(['/','/index.html','/style.css','/app.js','/manifest.json']))));self.addEventListener('fetch',e=>{if(e.request.method==='GET')e.respondWith(fetch(e.request).then(r=>{let x=r.clone();caches.open(C).then(c=>c.put(e.request,x));return r}).catch(()=>caches.match(e.request)))})
+// Retire the previous cache-first worker so upgrades cannot serve stale financial data.
+self.addEventListener("install", () => self.skipWaiting());
+self.addEventListener("activate", (event) =>
+  event.waitUntil(
+    (async () => {
+      for (const key of await caches.keys())
+        if (key.startsWith("project-life-")) await caches.delete(key);
+      await self.clients.claim();
+      await self.registration.unregister();
+    })(),
+  ),
+);
