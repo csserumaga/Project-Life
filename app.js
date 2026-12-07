@@ -79,7 +79,7 @@ function overview() {
   const a = allowance(state),
     debt = state.debts.reduce((n, d) => n + d.balance, 0),
     f = forecast(state, { horizon: addDays(day(), 30) }),
-    bank = state.debts.filter((d) => d.id !== "ojok"),
+    bank = state.debts,
     original = bank.reduce((n, d) => n + d.original, 0),
     remaining = bank.reduce((n, d) => n + d.balance, 0),
     progress = original
@@ -88,7 +88,7 @@ function overview() {
   return `<div class="section-heading"><div><span class="eyebrow">YOUR PERSONAL COMMAND CENTER</span><h1>A clearer today.<br><em>A stronger tomorrow.</em></h1></div><span class="mode">${a.amount < state.daily || state.cash < 50000 ? "● Survival mode" : remaining ? "● Stabilise mode" : "● Build mode"}</span></div>
 <div class="dashboard"><section class="balance panel"><span class="eyebrow">AVAILABLE RIGHT NOW</span><div class="cash">${money(state.cash)}</div><p>Actual cash · updated by your recorded transactions</p><div class="button-row"><button class="primary" data-action="transaction">＋ Add transaction</button><button data-action="scenario">Can I afford it? ↗</button></div><div class="runway"><span>Until next expected income</span><b>${a.next ? a.count + " days" : "No income scheduled"}</b></div></section><section class="brief panel"><span class="eyebrow">✦ YOUR DAILY BRIEFING</span><h2>Give every shilling<br>a purpose.</h2><p>${briefing()}</p><small>Local planning assistant · no AI service connected</small></section></div>
 <div class="metrics">${metric("DAILY CASH LIMIT", money(a.amount), a.next ? "Cash spread until " + date(a.next.date) : "30-day fallback; add expected income", "mint")}${metric("TOTAL DEBT", money(debt), "Includes undated balances")}${metric("30-DAY LOW POINT", money(f.minimum), "Projected with daily living costs", f.minimum < 0 ? "red" : "")}</div>
-<div class="dashboard"><section class="panel"><div class="heading"><h2>Your next moves</h2><span class="tag">TODAY</span></div><div class="move"><span>01</span><div><b>Protect your runway</b><p>Daily living budget: ${money(state.daily)}. Keep new borrowing out of the plan.</p></div></div><div class="move"><span>02</span><div><b>Ring-fence loan repayments</b><p>${schedule(state).find((e) => e.kind === "debt" && e.date >= day()) ? "Next planned repayment: " + esc(schedule(state).find((e) => e.kind === "debt" && e.date >= day()).name) + " on " + date(schedule(state).find((e) => e.kind === "debt" && e.date >= day()).date) + "." : "Add or confirm your next repayment date."} Confirm fees with each lender.</p></div></div><div class="move"><span>03</span><div><b>Complete the picture</b><p>${state.rentConfirmed ? "Review your rent bill and income dates." : "Add rent and its due date."} Confirm Ojok’s balance and repayment date.</p></div></div></section><section class="panel"><div class="heading"><h2>Debt escape</h2><span class="tag mint">${progress}% repaid</span></div><p class="muted">Dated bank and mobile loans</p><div class="progress"><i style="width:${progress}%"></i></div>${state.debts.map((d) => `<div class="line"><div><b>${esc(d.name)}</b><small>${d.due ? date(d.due) : "Unscheduled"}${d.estimated ? " · confirm balance" : ""}</small></div><b>${money(d.balance)}</b></div>`).join("")}<button class="text-button" data-page="plan">Manage your plan →</button></section></div>`;
+<div class="dashboard"><section class="panel"><div class="heading"><h2>Your next moves</h2><span class="tag">TODAY</span></div><div class="move"><span>01</span><div><b>Protect your runway</b><p>Daily living budget: ${money(state.daily)}. Keep new borrowing out of the plan.</p></div></div><div class="move"><span>02</span><div><b>Ring-fence loan repayments</b><p>${schedule(state).find((e) => e.kind === "debt" && e.date >= day()) ? "Next planned repayment: " + esc(schedule(state).find((e) => e.kind === "debt" && e.date >= day()).name) + " on " + date(schedule(state).find((e) => e.kind === "debt" && e.date >= day()).date) + "." : "Add or confirm your next repayment date."} Confirm fees with each lender.</p></div></div><div class="move"><span>03</span><div><b>Complete the picture</b><p>${state.rentConfirmed ? "Review your rent bill and income dates." : "Add rent and its due date."} Confirm any outstanding personal loans.</p></div></div></section><section class="panel"><div class="heading"><h2>Debt escape</h2><span class="tag mint">${progress}% repaid</span></div><p class="muted">All recorded debts</p><div class="progress"><i style="width:${progress}%"></i></div>${state.debts.map((d) => `<div class="line"><div><b>${esc(d.name)}</b><small>${d.due ? date(d.due) : "Unscheduled"}${d.estimated ? " · confirm balance" : ""}</small></div><b>${money(d.balance)}</b></div>`).join("")}<button class="text-button" data-page="plan">Manage your plan →</button></section></div>`;
 }
 function future() {
   const f = forecast(state),
@@ -135,7 +135,7 @@ function activity() {
   }</section>`;
 }
 function settings() {
-  return `<div class="section-heading"><div><span class="eyebrow">YOUR DATA, YOUR CONTROL</span><h1>Make it yours.</h1></div></div><section class="panel"><h2>Planning settings</h2><form id="settings-form"><label>Actual cash available (UGX)<input name="cash" type="number" min="0" step="1" required value="${state.cash}"></label><label>Daily living budget (UGX)<input name="daily" type="number" min="0" step="1" required value="${state.daily}"></label><button class="primary">Save settings</button></form><p class="muted">A cash correction replaces your balance; it does not create income.</p></section><section class="panel"><h2>Storage & backups</h2><p>Data is saved in this browser. Cloud sync is disabled because the existing server uses a shared, unauthenticated record. No private financial data is sent to it.</p><div class="button-row"><button data-action="export">Export JSON backup</button><label class="file-button">Restore backup<input id="import" type="file" accept="application/json"></label></div><h3>October 17 update</h3><p>Apply UGX 30,000 cash, UGX 1m DFCU and UGX 180k MTN due November 2, and estimated October 31 income. Ojok’s UGX 1.2m remains unconfirmed. This replaces your plan; export first.</p><button data-action="reset">Apply October 17 snapshot</button></section>`;
+  return `<div class="section-heading"><div><span class="eyebrow">YOUR DATA, YOUR CONTROL</span><h1>Make it yours.</h1></div></div><section class="panel"><h2>Planning settings</h2><form id="settings-form"><label>Actual cash available (UGX)<input name="cash" type="number" min="0" step="1" required value="${state.cash}"></label><label>Daily living budget (UGX)<input name="daily" type="number" min="0" step="1" required value="${state.daily}"></label><button class="primary">Save settings</button></form><p class="muted">A cash correction replaces your balance; it does not create income.</p></section><section class="panel"><h2>Storage & backups</h2><p>Data is saved in this browser. Cloud sync is disabled because the existing server uses a shared, unauthenticated record. No private financial data is sent to it.</p><div class="button-row"><button data-action="export">Export JSON backup</button><label class="file-button">Restore backup<input id="import" type="file" accept="application/json"></label></div><h3>Free beta</h3><p>All features are free during testing. New plans start empty; existing browser records remain unchanged.</p></section>`;
 }
 function render() {
   const titles = {
@@ -155,7 +155,7 @@ function render() {
       )
       .join(
         "",
-      )}</nav><div class="sidebar-footer"><span class="local-dot">●</span> Local & private<small>Build a life with breathing room.</small></div></aside><main><header><span>${new Date().toLocaleDateString("en-GB", { timeZone: "Africa/Kampala", weekday: "long", day: "numeric", month: "long", year: "numeric" })}</span><div class="inline"><button data-action="privacy" aria-label="Toggle balance privacy">${state.privacy ? "Show" : "Hide"} balances</button><span class="avatar">C</span></div></header>${state.migrated ? '<div class="banner">Your earlier data was preserved. Review migrated debt dates and duplicate bills in Your plan. Apply the October update in Settings when ready.</div>' : ""}<div class="content">${{ overview, future, plan, activity, settings }[page]()}<footer>PROJECT LIFE <span>Small decisions. A different future.</span></footer></div></main><button class="assistant-button" data-action="assistant">✦ Talk to Life</button><div class="toast" role="status">${esc(notice)}</div><dialog id="modal"></dialog>`;
+      )}</nav><div class="sidebar-footer"><span class="local-dot">●</span> Local & private<small>Build a life with breathing room.</small></div></aside><main><header><span>${new Date().toLocaleDateString("en-GB", { timeZone: "Africa/Kampala", weekday: "long", day: "numeric", month: "long", year: "numeric" })}</span><div class="inline"><button data-action="privacy" aria-label="Toggle balance privacy">${state.privacy ? "Show" : "Hide"} balances</button><span class="avatar">L</span></div></header>${state.migrated ? '<div class="banner">Your earlier data was preserved. Review migrated debt dates and duplicate bills in Your plan. </div>' : ""}<div class="content">${{ overview, future, plan, activity, settings }[page]()}<footer>PROJECT LIFE <span>Small decisions. A different future.</span></footer></div></main><button class="assistant-button" data-action="assistant">✦ Talk to Life</button><div class="toast" role="status">${esc(notice)}</div><dialog id="modal"></dialog>`;
 }
 function modal(title, body) {
   const d = $("#modal");
@@ -285,15 +285,7 @@ document.addEventListener("click", (e) => {
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
-  if (action === "reset")
-    modal(
-      "Replace your current plan?",
-      `<p>This applies the October 17 snapshot and clears this version’s transaction history. Export a backup first. Older v2 storage remains untouched.</p><button data-action="confirm-reset" class="primary">Replace with October 17 snapshot</button>`,
-    );
-  if (action === "confirm-reset") {
-    state = initial();
-    save();
-  }
+
 });
 document.addEventListener("input", (e) => {
   if (e.target.id === "future-range") {
