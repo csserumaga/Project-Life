@@ -14,7 +14,7 @@ export const days = (a, b) =>
   Math.round(
     (Date.parse(b + "T12:00:00Z") - Date.parse(a + "T12:00:00Z")) / 86400000,
   );
-export function initial() {
+export function historicalSnapshot() {
   return {
     version: 4,
     cash: 30000,
@@ -69,6 +69,9 @@ export function initial() {
     ],
     rentConfirmed: false,
   };
+}
+export function initial() {
+  return {version:4,cash:0,daily:0,asOf:day(),privacy:false,tx:[],debts:[],events:[],goals:[],rentConfirmed:false};
 }
 export function migrate(old) {
   return {
