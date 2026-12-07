@@ -14,62 +14,6 @@ export const days = (a, b) =>
   Math.round(
     (Date.parse(b + "T12:00:00Z") - Date.parse(a + "T12:00:00Z")) / 86400000,
   );
-export function historicalSnapshot() {
-  return {
-    version: 4,
-    cash: 30000,
-    daily: 2000,
-    asOf: "2026-10-17",
-    privacy: false,
-    tx: [],
-    debts: [
-      {
-        id: "dfcu",
-        name: "DFCU",
-        balance: 1000000,
-        original: 1000000,
-        due: "2026-11-02",
-      },
-      {
-        id: "mtn",
-        name: "MTN",
-        balance: 180000,
-        original: 180000,
-        due: "2026-11-02",
-      },
-      {
-        id: "ojok",
-        name: "Ojok",
-        balance: 1200000,
-        original: 1200000,
-        due: "",
-        estimated: true,
-      },
-    ],
-    events: [
-      {
-        id: "salary",
-        name: "October income",
-        amount: 1600000,
-        date: "2026-10-31",
-        kind: "income",
-        estimated: true,
-      },
-      {
-        id: "extra",
-        name: "Expected payment",
-        amount: 180000,
-        date: "2026-10-31",
-        kind: "income",
-        estimated: true,
-      },
-    ],
-    goals: [
-      { id: "reserve", name: "Emergency reserve", target: 500000, saved: 0 },
-    ],
-    rentConfirmed: false,
-  };
-}
 export function initial() {
   return {version:4,cash:0,daily:0,asOf:day(),privacy:false,tx:[],debts:[],events:[],goals:[],rentConfirmed:false};
 }
